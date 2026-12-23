@@ -2514,3 +2514,50 @@ test_that("means80: rename applied before drop.", {
   expect_equal(names(res), c("VAR", "N", "STD", "MIN", "MAX"))
 
 })
+
+test_that("means81: by variable preserves input data type.", {
+
+  df <- data.frame(
+    b_int = c(1L, 1L, 2L, 2L),
+    b_dbl = c(1.5, 1.5, 2.5, 2.5),
+    b_lgl = c(TRUE, TRUE, FALSE, FALSE),
+    b_chr = c("a", "a", "b", "b"),
+    b_fct = factor(c("low", "low", "high", "high"), levels = c("high", "low")),
+    b_ord = ordered(c("low", "low", "high", "high"), levels = c("low", "high")),
+    b_dt  = as.Date(c("2020-01-01", "2020-01-01", "2020-01-02", "2020-01-02")),
+    b_psx = as.POSIXct(c("2020-01-01 00:00:00", "2020-01-01 00:00:00",
+                         "2020-01-02 01:00:00", "2020-01-02 01:00:00"), tz = "UTC"),
+    val   = c(10, 20, 30, 40),
+    stringsAsFactors = FALSE
+  )
+
+  cols <- c("b_int", "b_dbl", "b_lgl", "b_chr", "b_fct", "b_ord", "b_dt", "b_psx")
+  for (col in cols) {
+    res <- proc_means(df, var = "val", by = col, options = "noprint")
+    expect_equal(class(res$BY), class(df[[col]]))
+    expect_equal(typeof(res$BY), typeof(df[[col]]))
+    if (is.factor(df[[col]])) {
+      expect_equal(levels(res$BY), levels(df[[col]]))
+    }
+    if (inherits(df[[col]], "POSIXct")) {
+      expect_equal(attr(res$BY, "tzone"), attr(df[[col]], "tzone"))
+    }
+
+    res_long <- proc_means(df, var = "val", by = col,
+                           output = "long", options = "noprint")
+    expect_equal(class(res_long$BY), class(df[[col]]))
+    expect_equal(typeof(res_long$BY), typeof(df[[col]]))
+  }
+
+  # Multiple by variables with class
+  res_multi <- proc_means(df, var = "val",
+                          by = c("b_int", "b_dbl"),
+                          class = "b_fct",
+                          options = "noprint")
+  expect_equal(class(res_multi$BY1), "integer")
+  expect_equal(typeof(res_multi$BY1), "integer")
+  expect_equal(class(res_multi$BY2), "numeric")
+  expect_equal(typeof(res_multi$BY2), "double")
+  expect_equal(class(res_multi$CLASS), "factor")
+  expect_equal(levels(res_multi$CLASS), c("high", "low"))
+})

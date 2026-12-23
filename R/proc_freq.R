@@ -1879,8 +1879,10 @@ get_nway_zero_fills <- function(data, outs, by = NULL, weight = NULL, options = 
         for (i in seq_len(length(by))) {
           if (is.factor(data[[by[i]]])) {
             v1[[by[i]]] <- levels(data[[by[i]]])
-          } else {
+          } else if (is.character(data[[by[i]]])) {
             v1[[by[i]]] <- names(sort(table(as.character(data[[by[i]]]))))
+          } else {
+            v1[[by[i]]] <- unique(data[[by[i]]][!is.na(data[[by[i]]])])
           }
         }
       }
@@ -2508,8 +2510,13 @@ gen_output_freq <- function(data,
 
 
       # Assign to output
-      if (!is.null(has_option(options, "nlevels")))
+      if (!is.null(nlevels)) {
+        if (!is.null(by)) {
+          nlevels <- restore_datatypes(nlevels, data, by, bynms)
+          labels(nlevels) <- bylbls
+        }
         res[[paste0("NLevels:", nm)]] <- nlevels
+      }
 
       if (!has_option(options, "notable")) {
 
@@ -2534,14 +2541,18 @@ gen_output_freq <- function(data,
       }
 
       if (!is.null(chisq)) {
-        if (!is.null(by))
+        if (!is.null(by)) {
+          chisq <- restore_datatypes(chisq, data, by, bynms)
           labels(chisq) <- bylbls
+        }
         res[[paste0("chisq:", nm)]] <- chisq
       }
 
       if (!is.null(fisher)) {
-        if (!is.null(by))
+        if (!is.null(by)) {
+          fisher <- restore_datatypes(fisher, data, by, bynms)
           labels(fisher) <- bylbls
+        }
         res[[paste0("fisher:", nm)]] <- fisher
       }
 
