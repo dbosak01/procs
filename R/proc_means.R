@@ -1709,6 +1709,9 @@ gen_output_means <- function(data,
         }
       }
 
+      if (!is.null(by) && !is.null(tmpres)) {
+        tmpres <- restore_datatypes(tmpres, data, by, byn)
+      }
 
       # System Labels
       if (!is.null(tmpres))

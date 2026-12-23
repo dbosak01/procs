@@ -3437,4 +3437,68 @@ test_that("freq96: rename operation works as expected.", {
 
 })
 
+test_that("freq97: by variable preserves input data type.", {
+
+  df <- data.frame(
+    b_int = c(1L, 1L, 2L, 2L),
+    b_dbl = c(1.5, 1.5, 2.5, 2.5),
+    b_lgl = c(TRUE, TRUE, FALSE, FALSE),
+    b_chr = c("a", "a", "b", "b"),
+    b_fct = factor(c("low", "low", "high", "high"), levels = c("high", "low")),
+    b_ord = ordered(c("low", "low", "high", "high"), levels = c("low", "high")),
+    b_dt  = as.Date(c("2020-01-01", "2020-01-01", "2020-01-02", "2020-01-02")),
+    b_psx = as.POSIXct(c("2020-01-01 00:00:00", "2020-01-01 00:00:00",
+                         "2020-01-02 01:00:00", "2020-01-02 01:00:00"), tz = "UTC"),
+    cat1 = c("x", "y", "x", "y"),
+    cat2 = c("m", "n", "n", "m"),
+    stringsAsFactors = FALSE
+  )
+
+  cols <- c("b_int", "b_dbl", "b_lgl", "b_chr", "b_fct", "b_ord", "b_dt", "b_psx")
+  for (col in cols) {
+    res <- proc_freq(df, tables = "cat1", by = col, options = "noprint")
+    expect_equal(class(res$BY), class(df[[col]]))
+    expect_equal(typeof(res$BY), typeof(df[[col]]))
+    if (is.factor(df[[col]])) {
+      expect_equal(levels(res$BY), levels(df[[col]]))
+    }
+    if (inherits(df[[col]], "POSIXct")) {
+      expect_equal(attr(res$BY, "tzone"), attr(df[[col]], "tzone"))
+      expect_equal(nrow(res), 4)
+    }
+
+    res_long <- proc_freq(df, tables = "cat1", by = col,
+                          output = "long", options = "noprint")
+    expect_equal(class(res_long$BY), class(df[[col]]))
+    expect_equal(typeof(res_long$BY), typeof(df[[col]]))
+  }
+
+  # Multiple by variables and auxiliary tables (nlevels, chisq, fisher)
+  wdf <- data.frame(
+    b_dbl = c(1.5, 1.5, 1.5, 1.5, 2.5, 2.5, 2.5, 2.5),
+    b_lgl = c(TRUE, TRUE, TRUE, TRUE, FALSE, FALSE, FALSE, FALSE),
+    cat1  = c("x", "x", "y", "y", "x", "x", "y", "y"),
+    cat2  = c("m", "n", "m", "n", "m", "n", "m", "n"),
+    wgt   = c(20, 10, 10, 20, 25, 15, 15, 25)
+  )
+
+  res_aux <- proc_freq(wdf, tables = "cat1 * cat2",
+                       by = c("b_dbl", "b_lgl"),
+                       weight = "wgt",
+                       options = c("noprint", "nosparse", "nlevels", "chisq", "fisher"))
+
+  for (tbl_nm in names(res_aux)) {
+    expect_equal(class(res_aux[[tbl_nm]]$BY1), "numeric")
+    expect_equal(typeof(res_aux[[tbl_nm]]$BY1), "double")
+    expect_equal(class(res_aux[[tbl_nm]]$BY2), "logical")
+    expect_equal(typeof(res_aux[[tbl_nm]]$BY2), "logical")
+  }
+
+  # Crosstab with non-character by should not error
+  res_ct <- proc_freq(wdf, tables = "cat1 * cat2", by = "b_dbl",
+                      weight = "wgt", options = c("noprint", "crosstab"))
+  expect_true(is.data.frame(res_ct))
+})
+
+
 

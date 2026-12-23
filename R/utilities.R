@@ -779,43 +779,66 @@ get_maxdec <- function(opts) {
 
 restore_datatypes <- function(res, data, class, clsnms = NULL) {
 
+  if (is.null(res) || is.null(class))
+    return(res)
 
   if (is.null(clsnms))
     clsnms <- get_class_names(class)
 
-    for (k in seq_len(length(class))) {
-      if (nrow(data) == 0) {
+  for (k in seq_len(length(class))) {
+    if (!clsnms[k] %in% names(res))
+      next
 
-        res[[clsnms[k]]] <- NA
+    if (nrow(data) == 0) {
 
-      } else {
-        if (any(class(data[[class[k]]]) == "factor")) {
+      res[[clsnms[k]]] <- NA
 
-          if (any(class(data[[class[k]]]) == "ordered")) {
-            res[[clsnms[k]]] <- factor(res[[clsnms[k]]],
-                                       levels = attr(data[[class[k]]], "levels"),
-                                       ordered = TRUE)
-          } else {
-            res[[clsnms[k]]] <- factor(res[[clsnms[k]]],
-                                       levels = attr(data[[class[k]]], "levels"))
-          }
+    } else {
+      col <- data[[class[k]]]
+      if (any(class(col) == "factor")) {
 
-        } else if (all(class(data[[class[k]]]) == "Date")) {
-
-          res[[clsnms[k]]] <- as.Date(res[[clsnms[k]]])
-
-        } else if (typeof(data[[class[k]]]) == "integer") {
-
-          res[[clsnms[k]]] <- as.integer(res[[clsnms[k]]])
-
-        } else if (typeof(data[[class[k]]]) == "numeric") {
-
-          res[[clsnms[k]]] <- as.numeric(res[[clsnms[k]]])
+        if (any(class(col) == "ordered")) {
+          res[[clsnms[k]]] <- factor(res[[clsnms[k]]],
+                                     levels = attr(col, "levels"),
+                                     ordered = TRUE)
+        } else {
+          res[[clsnms[k]]] <- factor(res[[clsnms[k]]],
+                                     levels = attr(col, "levels"))
         }
-      }
 
+      } else if (inherits(col, "Date")) {
+
+        if (!inherits(res[[clsnms[k]]], "Date"))
+          res[[clsnms[k]]] <- as.Date(as.character(res[[clsnms[k]]]))
+
+      } else if (inherits(col, "POSIXct")) {
+
+        if (!inherits(res[[clsnms[k]]], "POSIXct")) {
+          tz <- attr(col, "tzone")
+          if (is.null(tz) || length(tz) == 0)
+            tz <- ""
+          vals <- as.character(res[[clsnms[k]]])
+          vals <- ifelse(is.na(vals), NA_character_,
+                         ifelse(grepl("^\\d{4}-\\d{2}-\\d{2}$", vals),
+                                paste0(vals, " 00:00:00"), vals))
+          res[[clsnms[k]]] <- as.POSIXct(vals, tz = tz[1])
+        }
+
+      } else if (typeof(col) == "integer") {
+
+        res[[clsnms[k]]] <- as.integer(res[[clsnms[k]]])
+
+      } else if (typeof(col) == "double") {
+
+        res[[clsnms[k]]] <- as.numeric(res[[clsnms[k]]])
+
+      } else if (typeof(col) == "logical") {
+
+        res[[clsnms[k]]] <- as.logical(res[[clsnms[k]]])
+      }
     }
 
+  }
 
   return(res)
 }
