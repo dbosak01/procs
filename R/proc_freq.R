@@ -189,7 +189,8 @@
 #' \itemize{
 #' \item{\strong{internal}: The internal or "natural" order of the table variables.
 #' For character variables, "internal" means alphabetical order.  For factors,
-#' "internal" means by order of the levels.}
+#' "internal" means by order of the levels.  For numeric variables, "internal"
+#' means numeric order, and the "CAT" columns of the output dataset are numeric.}
 #' \item{\strong{data}: "data" order is different from "internal" order.  "data"
 #' order means the order that the data appears in the incoming data frame, which
 #' may or may not be the same as the "internal" order. This
@@ -1063,8 +1064,8 @@ freq_twoway <- function(data, tb1, tb2, weight, options,
   }
 
   # Get unique values of variables
-  t1 <- names(sort(table(v1)))
-  t2 <- names(sort(table(v2)))
+  t1 <- unique(v1[!is.na(v1)])
+  t2 <- unique(v2[!is.na(v2)])
 
   # Get unique combinations of variable values for zero-fill
   ex <- expand.grid(tb1 = t1, tb2 = t2, stringsAsFactors = FALSE)
@@ -1325,8 +1326,8 @@ cross_tab <- function(freqdata, options, var1, var2, bylbl = NULL) {
   dt <- freqdata
 
   # Create freq columns for both dimensions
-  dt$rowcnt <- lkp1[dt$CAT1]
-  dt$colcnt <- lkp2[dt$CAT2]
+  dt$rowcnt <- lkp1[as.character(dt$CAT1)]
+  dt$colcnt <- lkp2[as.character(dt$CAT2)]
 
   # Create percentages for both dimensions
   #dt$Percentage <- dt$Percentage
@@ -1337,7 +1338,7 @@ cross_tab <- function(freqdata, options, var1, var2, bylbl = NULL) {
   dt1 <- reshape(dt, timevar = "CAT2", idvar = "CAT1",
                  v.names = "CNT", direction = "wide",
                  drop = c("PCT", "rowcnt", "colcnt", "rowpct", "colpct"))
-  dt1$Total <- lkp1[dt1$CAT1]
+  dt1$Total <- lkp1[as.character(dt1$CAT1)]
   dt1$Order <- 1
   dt1$Statistic <- "Frequency"
   names(dt1) <- gsub("CNT.",  "", names(dt1), fixed = TRUE)
@@ -1348,7 +1349,7 @@ cross_tab <- function(freqdata, options, var1, var2, bylbl = NULL) {
     dt2 <- reshape(dt, timevar = "CAT2", idvar = "CAT1",
                    v.names = "PCT", direction = "wide",
                    drop = c("CNT", "rowcnt", "colcnt", "rowpct", "colpct"))
-    dt2$Total <- lkp1[dt1$CAT1] / sum(lkp1, na.rm = TRUE) * 100
+    dt2$Total <- lkp1[as.character(dt1$CAT1)] / sum(lkp1, na.rm = TRUE) * 100
     dt2$Order <- 2
     dt2$Statistic <- "Percent"
     names(dt2) <- gsub("PCT.",  "", names(dt2), fixed = TRUE)
@@ -1870,7 +1871,7 @@ get_nway_zero_fills <- function(data, outs, by = NULL, weight = NULL, options = 
         if (is.factor(data[[tb[i]]])) {
           v1[[tb[i]]] <- levels(data[[tb[i]]])
         } else {
-          v1[[tb[i]]] <- names(sort(table(as.character(data[[tb[i]]]))))
+          v1[[tb[i]]] <- unique(data[[tb[i]]][!is.na(data[[tb[i]]])])
         }
       }
 
