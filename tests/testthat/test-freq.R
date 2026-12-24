@@ -3502,3 +3502,43 @@ test_that("freq97: by variable preserves input data type.", {
 
 
 
+
+test_that("freq98: numeric table variables are ordered numerically.", {
+
+  dat <- data.frame(x = c(1, 2, 10, 10), y = c(10, 2, 2, 10))
+
+  res <- proc_freq(dat, tables = "x", options = v(noprint, outcum),
+                   output = out)
+
+  expect_equal(as.vector(res$CAT), c(1, 2, 10))
+  expect_equal(as.vector(res$CUMSUM), c(1, 2, 4))
+
+  res2 <- proc_freq(dat, tables = "x*y", options = noprint, output = out)
+
+  expect_equal(as.vector(res2$CAT1), c(1, 1, 2, 2, 10, 10))
+  expect_equal(as.vector(res2$CAT2), c(2, 10, 2, 10, 2, 10))
+  expect_equal(as.vector(res2$CNT), c(0, 1, 1, 0, 1, 1))
+
+  res3 <- proc_freq(dat, tables = "x*y", options = noprint, output = report)
+  tot <- res3[res3$Statistic == "Frequency", ]
+
+  expect_equal(as.vector(tot$CAT), c("1", "2", "10", "Total"))
+  expect_equal(as.vector(tot$Total), c(1, 1, 2, 4))
+
+  # A format compares numbers
+  fdat <- dat
+  formats(fdat) <- list(x = value(condition(x < 5, "Low"),
+                                  condition(x >= 5, "High")))
+  res4 <- proc_freq(fdat, tables = "x", options = noprint,
+                    order = formatted, output = out)
+
+  expect_equal(as.character(res4$CAT), c("Low", "High"))
+  expect_equal(as.vector(res4$CNT), c(2, 2))
+
+  # Plots accept a logical column variable
+  dat$z <- dat$x > 2
+  res5 <- proc_freq(dat, tables = "y*z", options = noprint,
+                    output = report, plots = TRUE)
+
+  expect_equal(length(res5), 2)
+})
