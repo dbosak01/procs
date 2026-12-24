@@ -756,3 +756,25 @@ test_that("transpose31: Many by variables work as expected.", {
 })
 
 
+
+test_that("transpose32: by variable values and types are kept.", {
+
+  tm <- as.POSIXct(c("2020-01-01 10:00", "2020-01-02 11:00"), tz = "UTC")
+  dat <- data.frame(g = tm, h = c("x|y", "z"), n = c(1/3, 2/3), a = 1:2)
+
+  res <- proc_transpose(dat, by = v(g, h, n), var = "a", log = FALSE)
+  res <- res[order(res$COL1), ]
+
+  expect_equal(res$g, dat$g)
+  expect_equal(res$h, dat$h)
+  expect_identical(res$n, dat$n)
+
+  # Empty values and values that contain the separator of split()
+  dat2 <- data.frame(g = c("x|y", "x", "x"), h = c("z", "y|z", ""), a = 1:3)
+
+  res2 <- proc_transpose(dat2, by = v(g, h), var = "a", log = FALSE)
+  res2 <- res2[order(res2$COL1), ]
+
+  expect_equal(res2$g, dat2$g)
+  expect_equal(res2$h, dat2$h)
+})
