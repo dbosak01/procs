@@ -2561,3 +2561,25 @@ test_that("means81: by variable preserves input data type.", {
   expect_equal(class(res_multi$CLASS), "factor")
   expect_equal(levels(res_multi$CLASS), c("high", "low"))
 })
+
+test_that("means83: css, skew, and kurt with freq match repeated rows.", {
+
+  dat <- data.frame(x = c(1, 2, 4, 8, 16), f = c(1, 2, 1, 3, 1))
+  sts <- v(css, skew, kurt)
+
+  for (vd in c("df", "n", "wdf", "weight")) {
+    opts <- c("noprint", "notype", "nofreq", vardef = vd)
+
+    exp <- proc_means(data.frame(x = rep(dat$x, dat$f)), var = "x",
+                      stats = sts, options = opts, output = out)
+    res <- proc_means(dat, var = "x", stats = sts, freq = "f",
+                      options = opts, output = out)
+
+    expect_equal(res, exp)
+    expect_equal(as.vector(res$CSS), 172.875)
+
+    # Skewness and kurtosis are not defined for the weight divisors
+    expect_equal(is.na(res$SKEW), vd %in% c("wdf", "weight"))
+    expect_equal(is.na(res$KURT), vd %in% c("wdf", "weight"))
+  }
+})
