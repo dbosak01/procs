@@ -267,22 +267,14 @@ proc_transpose <- function(data,
 
    }
 
-   # Prepare list of labels for by groups
-   bylbls <- list()
+   # Split data into by groups. Integer codes stay unique when joined.
    if (!is.null(by)) {
 
      lst <- unclass(data)[by]
      for (nm in names(lst))
-       lst[[nm]] <- as.factor(lst[[nm]])
+       lst[[nm]] <- as.integer(as.factor(lst[[nm]]))
 
      dtlst <- split(data, lst, sep = "|", drop = TRUE)
-
-     bylbls <- strsplit(names(dtlst), "|", fixed = TRUE)
-
-     for (k in seq_len(length(bylbls))) {
-
-         names(bylbls[[k]]) <- by
-     }
 
    } else {
 
@@ -322,34 +314,9 @@ proc_transpose <- function(data,
      bygrps <- NULL
      if (!is.null(by)) {
 
-       bygrps <- list()
-       for (grp in seq_len(length(by))) {
-
-        if (any(class(data[[by[grp]]]) == "factor")) {
-          if ("ordered" %in% class(data[[by[grp]]])) {
-            bygrps[[by[[grp]]]] <- factor(bylbls[[j]][[grp]],
-                                          levels = levels(data[[by[grp]]]),
-                                          ordered = TRUE)
-          } else {
-            bygrps[[by[[grp]]]] <- factor(bylbls[[j]][[grp]],
-                                          levels = levels(data[[by[grp]]]))
-          }
-        } else {
-          if (typeof(data[[by[grp]]]) == "integer")
-            bygrps[[by[[grp]]]] <- as.integer(bylbls[[j]][[grp]])
-          else if (typeof(data[[by[grp]]]) == "double") {
-            if (all(class(data[[by[grp]]]) == "Date"))
-              bygrps[[by[[grp]]]] <- as.Date(bylbls[[j]][[grp]])
-            else
-              bygrps[[by[[grp]]]] <- as.double(bylbls[[j]][[grp]])
-          } else if (typeof(data[[by[grp]]]) == "logical")
-            bygrps[[by[[grp]]]] <- as.logical(bylbls[[j]][[grp]])
-          else
-            bygrps[[by[[grp]]]] <- bylbls[[j]][[grp]]
-        }
-       }
-
-       bygrps <- as.data.frame(bygrps, stringsAsFactors = FALSE)
+       # Take by values from the data to keep their type
+       bygrps <- as.data.frame(dt)[1, by, drop = FALSE]
+       rownames(bygrps) <- NULL
 
      }
 
