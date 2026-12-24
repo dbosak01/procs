@@ -191,7 +191,16 @@ get_quantile<- function(x, probs, wgt=NULL, narm = TRUE) {
     x_sorted <- x[ord]
     w_sorted <- wgt[ord]
     cw <- cumsum(w_sorted) / sum(w_sorted)
-    ret <- sapply(probs, function(pp) x_sorted[which(cw >= pp)[1]])
+    tol <- 1e-12 # for rounding errors of the weights
+    ret <- sapply(probs, function(pp) {
+      i <- which(cw >= pp - tol)[1]
+
+      # Average the two neighbors if the cumulative weight equals the target
+      if (isTRUE(cw[i] <= pp + tol) && i < length(cw))
+        mean(x_sorted[c(i, i + 1)])
+      else
+        x_sorted[i]
+    })
   }
 
   return(ret)
