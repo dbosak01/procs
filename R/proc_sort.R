@@ -328,45 +328,17 @@ log_sort <- function(data,
 #' @noRd
 get_dupkey <- function(dat, key = NULL) {
 
-  ret <- dat
-
   # If no key, use all columns
   if (is.null(key)) {
     key <- names(dat)
 
   }
 
-  # Subset by key
+  # Keep every row whose key occurs more than once, including NA keys
   kdat <- dat[ , key, drop = FALSE]
+  dups <- duplicated(kdat) | duplicated(kdat, fromLast = TRUE)
 
-  # Add counting variable
-  kdat$..cnt <- 1
-
-  # Prepare list for aggregation
-  klist <- list()
-
-  # Populate aggregation list
-  for (k in key) {
-    klist[[paste0("key.", k)]] <- kdat[[k]]
-  }
-
-  # Perform aggregation to count rows by group
-  kcnt <- aggregate(kdat, klist,
-                     function(x){NROW(x)}, drop = TRUE)
-
-  # kcnt
-
-  # Filter out unique rows
-  fkcnt <- kcnt[kcnt$..cnt > 1, ]
-
-  # Pull out the key columns
-  fkcnt2 <- fkcnt[ , find.names(fkcnt, "key.*"), drop = FALSE]
-
-  # Restore original key column names
-  names(fkcnt2) <- sub("key.", "", names(fkcnt2), fixed = TRUE)
-
-  # Merge filtered key columns with original data to remove unique rows
-  ret <- merge(ret, fkcnt2)
+  ret <- dat[dups, , drop = FALSE]
 
   return(ret)
 
