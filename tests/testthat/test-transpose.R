@@ -755,4 +755,82 @@ test_that("transpose31: Many by variables work as expected.", {
 
 })
 
+test_that("transpose32: wildcards work for by, var, id, idlabel, and copy.", {
+
+  res_exp <- proc_transpose(dat2,
+                            var = c("Length1", "Length2", "Length3", "Length4"),
+                            by = "Location",
+                            id = "Date",
+                            name = "Measure")
+
+  res_wc <- proc_transpose(dat2,
+                           var = "Length*",
+                           by = "Loc*",
+                           id = "Da*",
+                           name = "Measure")
+
+  expect_equal(res_wc, res_exp)
+
+  # Unquoted backticked wildcards with v()
+  res_nse <- proc_transpose(dat2,
+                            var = v(`Length*`, `Weight*`),
+                            by = v(`Loc*`, `Da*`),
+                            name = "Measure")
+
+  res_nse_exp <- proc_transpose(dat2,
+                                var = v(Length1, Length2, Length3, Length4,
+                                        Weight1, Weight2, Weight3, Weight4),
+                                by = v(Location, Date),
+                                name = "Measure")
+
+  expect_equal(res_nse, res_nse_exp)
+
+  # Single-character ? wildcard and copy/id/idlabel wildcards
+  res_q <- proc_transpose(score,
+                          var = "Test?",
+                          copy = "Sec*",
+                          id = "*ID",
+                          idlabel = "Stud?nt")
+  expect_equal(res_q$NAME, c("Test1", "Test2"))
+  expect_equal(res_q$Section, c("1", "2"))
+  expect_equal(names(res_q), c("Section", "NAME", score$StudentID))
+  expect_equal(res_q[["0545"]], c(94, 91), ignore_attr = TRUE)
+  expect_equal(attr(res_q[["0545"]], "label"), "Capalleti")
+
+  # Multi-column copy wildcard
+  res_cp <- proc_transpose(score,
+                           var = "Test?",
+                           copy = "Stud*")
+  expect_equal(names(res_cp)[1:3], c("Student", "StudentID", "NAME"))
+  expect_equal(res_cp$Student, score$Student[1:2])
+  expect_equal(res_cp$StudentID, score$StudentID[1:2])
+
+  # Regex metacharacters in column names must not over-match
+  df_meta <- data.frame(check.names = FALSE,
+                        id = 1:2,
+                        "a+b1" = c(1, 2),
+                        "aab" = c(3, 4))
+  res_meta <- proc_transpose(df_meta, var = "a+b*")
+  expect_equal(res_meta$NAME, "a+b1")
+  expect_equal(res_meta$COL1, 1)
+
+  # Exact literal column name takes precedence over wildcard expansion
+  df_lit <- data.frame(check.names = FALSE,
+                       id = 1:2,
+                       "a*b" = c(5, 6),
+                       "axb" = c(7, 8))
+  res_lit <- proc_transpose(df_lit, var = "a*b")
+  expect_equal(res_lit$NAME, "a*b")
+
+  # Unmatched wildcard and multi-match single-variable idlabel must error
+  expect_error(proc_transpose(dat2, by = "Missing*"))
+  expect_error(proc_transpose(dat2, var = "Missing*"))
+  expect_error(proc_transpose(dat2, id = "Missing*"))
+  expect_error(proc_transpose(dat2, idlabel = "Missing*"))
+  expect_error(proc_transpose(dat2, copy = "Missing*"))
+  expect_error(proc_transpose(score, var = "Final", idlabel = "Stud*"))
+
+})
+
+
 

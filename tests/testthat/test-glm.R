@@ -2021,3 +2021,44 @@ test_that("glm55: noint with an interaction matches SAS.", {
                c(1.78544502, 1.78544502, 1.99618822, 2.57706791),
                ignore_attr = TRUE, tolerance = 1e-8)
 })
+
+test_that("glm56: wildcards work in class, by, weight, lsmeans, and random.", {
+
+  fitness4 <- fitness
+  fitness4$AgeGroup <- ifelse(fitness4$Age <= 44, "Young",
+                              ifelse(fitness4$Age <= 50, "Middle", "Old"))
+  fitness4$RunCat <- ifelse(fitness4$RunTime <= 10.5, "Fast", "Slow")
+  fitness4$grp_by <- rep(c("G1", "G2"), length.out = nrow(fitness4))
+  fitness4$wgt_val <- rep(1, nrow(fitness4))
+
+  res_wc <- proc_glm(fitness4,
+                     model = Oxygen ~ AgeGroup + RunCat,
+                     class = c("Age*", "RunC*"),
+                     by = "grp_*",
+                     weight = "wgt_*",
+                     lsmeans = "Age*",
+                     random = "Run*",
+                     options = "noprint")
+
+  res_exp <- proc_glm(fitness4,
+                      model = Oxygen ~ AgeGroup + RunCat,
+                      class = c("AgeGroup", "RunCat"),
+                      by = "grp_by",
+                      weight = "wgt_val",
+                      lsmeans = "AgeGroup",
+                      random = "RunCat",
+                      options = "noprint")
+
+  expect_equal(res_wc, res_exp)
+  expect_error(proc_glm(fitness4, model = Oxygen ~ AgeGroup,
+                        class = "Missing*", options = "noprint"))
+  expect_error(proc_glm(fitness4, model = Oxygen ~ AgeGroup,
+                        class = "AgeGroup", by = "Missing*", options = "noprint"))
+  expect_error(proc_glm(fitness4, model = Oxygen ~ AgeGroup,
+                        class = "AgeGroup", weight = "Missing*", options = "noprint"))
+  expect_error(proc_glm(fitness4, model = Oxygen ~ AgeGroup,
+                        class = "AgeGroup", lsmeans = "Missing*", options = "noprint"))
+  expect_error(proc_glm(fitness4, model = Oxygen ~ AgeGroup,
+                        class = "AgeGroup", random = "Missing*", options = "noprint"))
+
+})
