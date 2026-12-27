@@ -475,7 +475,22 @@ test_that("sort20: where expression works as expected.", {
 
 })
 
-test_that("sort21: wildcards work in by and keep.", {
+test_that("sort21: dupkey keeps duplicate rows with a missing key.", {
+
+  dat <- data.frame(x = c(NA, 1, NA, 2, 2), y = 1:5)
+
+  res <- proc_sort(dat, by = "x", options = "dupkey")
+
+  expect_equal(res$x, c(2, 2, NA, NA))
+  expect_equal(res$y, c(4, 5, 1, 3))
+
+  res2 <- proc_sort(tibble::as_tibble(dat), by = "x", options = "dupkey")
+
+  expect_equal(class(res2), class(tibble::as_tibble(dat)))
+  expect_equal(res2$y, res$y)
+})
+
+test_that("sort22: wildcards work in by and keep.", {
 
   df <- data.frame(
     id = 1:4,
