@@ -1,3 +1,10 @@
+# procs 1.1.1
+
+* Accept wildcards in variable names for `proc_transpose()`, `proc_sort()`, 
+`proc_means()`, `proc_ttest()`, `proc_freq()`, `proc_glm()`, and `proc_reg()`.
+* Handle NA values properly on `proc_sort()` with 'dupkey' option.
+* Handle by variable types properly in `proc_transpose()`.
+
 # procs 1.1.0
 
 * Added "outpct" option to `proc_freq()`.   
