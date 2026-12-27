@@ -459,6 +459,8 @@ proc_reg <- function(data,
   }
 
   nms <- names(data)
+  by <- resolve_vars(by, nms)
+  weight <- resolve_vars(weight, nms)
 
   if (length(model) == 0) {
     stop("Model parameter is required.")

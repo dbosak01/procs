@@ -195,6 +195,12 @@ proc_transpose <- function(data,
   }
 
   nms <- names(data)
+  by <- resolve_vars(by, nms)
+  var <- resolve_vars(var, nms)
+  id <- resolve_vars(id, nms)
+  idlabel <- resolve_vars(idlabel, nms)
+  copy <- resolve_vars(copy, nms)
+
   if (!is.null(by)) {
     if (!all(by %in% nms)) {
 
@@ -217,6 +223,9 @@ proc_transpose <- function(data,
   }
 
   if (!is.null(idlabel)) {
+    if (length(idlabel) > 1) {
+      stop("Only one variable allowed for the idlabel parameter.")
+    }
     if (!all(idlabel %in% nms)) {
 
       stop(paste("Invalid idlabel name: ", idlabel[!idlabel %in% nms], "\n"))

@@ -474,3 +474,27 @@ test_that("sort20: where expression works as expected.", {
   expect_equal(length(lbls), 2)
 
 })
+
+test_that("sort21: wildcards work in by and keep.", {
+
+  df <- data.frame(
+    id = 1:4,
+    grp1 = c("B", "A", "B", "A"),
+    grp2 = c(2, 2, 1, 1),
+    val1 = c(10, 20, 30, 40),
+    val2 = c(1, 2, 3, 4),
+    stringsAsFactors = FALSE
+  )
+
+  res_wc <- proc_sort(df, by = "grp*", keep = "val*")
+  res_exp <- proc_sort(df, by = c("grp1", "grp2"), keep = c("val1", "val2"))
+
+  expect_equal(res_wc, res_exp)
+
+  res_desc <- proc_sort(df, by = "grp*", order = "d")
+  expect_equal(res_desc$id, c(1, 3, 2, 4))
+
+  expect_error(proc_sort(df, by = "missing*"))
+  expect_error(proc_sort(df, by = "id", keep = "missing*"))
+
+})

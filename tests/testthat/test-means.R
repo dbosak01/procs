@@ -2561,3 +2561,54 @@ test_that("means81: by variable preserves input data type.", {
   expect_equal(class(res_multi$CLASS), "factor")
   expect_equal(levels(res_multi$CLASS), c("high", "low"))
 })
+
+test_that("means82: wildcards work in var, by, class, weight, freq, keep, and drop.", {
+
+  res_exp <- proc_means(iris,
+                        var = c("Petal.Length", "Petal.Width"),
+                        class = "Species",
+                        stats = c("n", "mean"),
+                        options = v(noprint, notype, nonobs))
+
+  res_wc <- proc_means(iris,
+                       var = "Petal*",
+                       class = "Spec*",
+                       stats = c("n", "mean"),
+                       options = v(noprint, notype, nonobs))
+
+  expect_equal(res_wc, res_exp)
+
+  datw <- datm
+  datw$wgt_var <- rep(1:2, length.out = nrow(datw))
+  datw$frq_var <- rep(c(1, 2), length.out = nrow(datw))
+
+  res_wf_wc <- proc_means(datw, var = "*Score", by = "Flav*",
+                          weight = "wgt_*", freq = "frq_*",
+                          stats = c("n", "mean"),
+                          options = v(noprint, notype, nonobs))
+
+  res_wf_exp <- proc_means(datw, var = c("PresentScore", "TasteScore"),
+                           by = "Flavor", weight = "wgt_var", freq = "frq_var",
+                           stats = c("n", "mean"),
+                           options = v(noprint, notype, nonobs))
+
+  expect_equal(res_wf_wc, res_wf_exp)
+
+  res_keep <- proc_means(iris, var = "Sepal*",
+                         stats = c("n", "mean", "std"),
+                         keep = c("VAR", "M*"),
+                         options = v(noprint, notype, nonobs))
+  expect_equal(names(res_keep), c("VAR", "MEAN"))
+
+  res_drop <- proc_means(iris, var = "Sepal*",
+                         stats = c("n", "mean", "std"),
+                         drop = "S*",
+                         options = v(noprint, notype, nonobs))
+  expect_equal(names(res_drop), c("VAR", "N", "MEAN"))
+
+  expect_error(proc_means(iris, var = "Missing*", options = "noprint"))
+  expect_error(proc_means(iris, by = "Missing*", options = "noprint"))
+  expect_error(proc_means(iris, class = "Missing*", options = "noprint"))
+  expect_error(proc_means(datw, var = "Age", weight = "*var", options = "noprint"))
+  expect_error(proc_means(datw, var = "Age", freq = "*var", options = "noprint"))
+})

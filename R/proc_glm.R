@@ -387,6 +387,9 @@ proc_glm <- function(data,
   }
 
   nms <- names(data)
+  class <- resolve_vars(class, nms)
+  by <- resolve_vars(by, nms)
+  weight <- resolve_vars(weight, nms)
 
   if (length(model) == 0) {
     stop("Model parameter is required.")
@@ -398,6 +401,7 @@ proc_glm <- function(data,
     }
   }
 
+  lsmeans <- resolve_vars(lsmeans, class)
   if (!is.null(lsmeans)) {
     if (!all(lsmeans %in% class)) {
       stop(paste("The lsmeans effect must be a class variable: ",
@@ -405,6 +409,7 @@ proc_glm <- function(data,
     }
   }
 
+  random <- resolve_vars(random, class)
   if (!is.null(random)) {
     if (!all(random %in% class)) {
       stop(paste("The random effect must be a class variable: ",
