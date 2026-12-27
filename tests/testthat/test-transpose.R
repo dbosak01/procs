@@ -835,7 +835,7 @@ test_that("transpose32: wildcards work for by, var, id, idlabel, and copy.", {
 
 
 
-test_that("transpose32: by variable values and types are kept.", {
+test_that("transpose33: by variable values and types are kept.", {
 
   tm <- as.POSIXct(c("2020-01-01 10:00", "2020-01-02 11:00"), tz = "UTC")
   dat <- data.frame(g = tm, h = c("x|y", "z"), n = c(1/3, 2/3), a = 1:2)
