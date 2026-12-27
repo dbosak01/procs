@@ -3500,5 +3500,36 @@ test_that("freq97: by variable preserves input data type.", {
   expect_true(is.data.frame(res_ct))
 })
 
+test_that("freq98: wildcards work in by, weight, keep, and drop.", {
+
+  res_wc <- proc_freq(prt2, tables = "internship",
+                      by = "gr*", weight = "cou*",
+                      keep = c("BY", "CAT", "C*"),
+                      options = "noprint")
+
+  res_exp <- proc_freq(prt2, tables = "internship",
+                       by = "group", weight = "count",
+                       keep = c("BY", "CAT", "CNT"),
+                       options = "noprint")
+
+  expect_equal(res_wc, res_exp)
+
+  res_drop_wc <- proc_freq(prt2, tables = "internship",
+                           by = "gr*", weight = "cou*",
+                           drop = "P*",
+                           options = "noprint")
+
+  res_drop_exp <- proc_freq(prt2, tables = "internship",
+                            by = "group", weight = "count",
+                            drop = "PCT",
+                            options = "noprint")
+
+  expect_equal(res_drop_wc, res_drop_exp)
+  expect_error(proc_freq(prt2, tables = "internship", by = "missing*", options = "noprint"))
+  expect_error(proc_freq(prt2, tables = "internship", weight = "missing*", options = "noprint"))
+  expect_error(proc_freq(prt2, tables = "internship", weight = "*o*", options = "noprint"))
+
+})
+
 
 

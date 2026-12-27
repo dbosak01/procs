@@ -162,6 +162,10 @@ proc_sort <- function(data,  by = NULL, keep = NULL, order = "ascending",
     stop("Input data has no rows.")
   }
 
+  nms <- names(data)
+  by <- resolve_vars(by, nms)
+  keep <- resolve_vars(keep, nms)
+
   # Deal with where expression
   if (!is.null(where)) {
     data <- subset_data(data, where)

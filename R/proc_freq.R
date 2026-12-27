@@ -574,6 +574,9 @@ proc_freq <- function(data,
   }
 
   nms <- names(data)
+  by <- resolve_vars(by, nms)
+  weight <- resolve_vars(weight, nms)
+
   if (!is.null(by)) {
     if (!all(by %in% nms)) {
 
@@ -582,6 +585,9 @@ proc_freq <- function(data,
   }
 
   if (!is.null(weight)) {
+    if (length(weight) > 1) {
+      stop("Only one variable allowed for the weight parameter.")
+    }
     if (!all(weight %in% nms)) {
 
       stop(paste("Invalid weight name: ", weight[!weight %in% nms], "\n"))
