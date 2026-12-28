@@ -2581,8 +2581,9 @@ test_that("means82: css, skew, and kurt with freq match repeated rows.", {
     # Skewness and kurtosis are not defined for the weight divisors
     expect_equal(is.na(res$SKEW), vd %in% c("wdf", "weight"))
     expect_equal(is.na(res$KURT), vd %in% c("wdf", "weight"))
+  }
 })
-  
+
 test_that("means83: wildcards work in var, by, class, weight, freq, keep, and drop.", {
 
   res_exp <- proc_means(iris,

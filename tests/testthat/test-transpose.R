@@ -731,9 +731,9 @@ test_that("transpose30: Standard Eval works on transpose", {
 test_that("transpose31: Many by variables work as expected.", {
 
 
-  if (dev) {
+  # if (dev) {
 
-  vs2 <- readRDS(file.path(base_path, "data\\vs2.rds"))
+  vs2 <- readRDS(test_path("data", "vs2.rds"))
 
   nmlst <- find.names(vs2, pattern =  v(USUBJID, AVISITN, AVISIT, ADT, ADY,
                                         ADTF, STUDYID, SUBJID,
@@ -747,11 +747,14 @@ test_that("transpose31: Many by variables work as expected.", {
                    id = PARAMCD,
     ) -> tvs
 
+    expect_equal(nrow(tvs), nrow(unique(vs2[nmlst])))
+    expect_equal(ncol(tvs), length(nmlst) + 1 + length(unique(vs2$PARAMCD)))
 
-  } else {
 
-    expect_equal(TRUE, TRUE)
-  }
+  # } else {
+  #
+  #   expect_equal(TRUE, TRUE)
+  # }
 
 })
 
@@ -855,4 +858,32 @@ test_that("transpose33: by variable values and types are kept.", {
 
   expect_equal(res2$g, dat2$g)
   expect_equal(res2$h, dat2$h)
+})
+
+test_that("transpose34: NA values in by variables form their own groups.", {
+
+  dat <- data.frame(GRP = c("A", "A", "B", NA),
+                    ID = c("X", "Y", "X", "X"),
+                    VAL = c(1, 2, 3, 4),
+                    stringsAsFactors = FALSE)
+
+  res <- proc_transpose(dat, by = GRP, var = VAL, id = ID, log = FALSE)
+
+  # NA by value kept as its own group, not dropped
+  expect_equal(nrow(res), 3)
+  expect_equal(res$GRP, c("A", "B", NA))
+  expect_equal(res$X, c(1, 3, 4))
+
+  # Distinct NA combinations across multiple by variables
+  dat2 <- data.frame(g1 = c("A", "A", NA, NA),
+                     g2 = c("x", NA, "x", NA),
+                     a = 1:4,
+                     stringsAsFactors = FALSE)
+
+  res2 <- proc_transpose(dat2, by = v(g1, g2), var = "a", log = FALSE)
+  res2 <- res2[order(res2$COL1), ]
+
+  expect_equal(nrow(res2), 4)
+  expect_equal(res2$g1, dat2$g1)
+  expect_equal(res2$g2, dat2$g2)
 })

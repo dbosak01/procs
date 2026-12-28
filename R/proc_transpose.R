@@ -283,7 +283,11 @@ proc_transpose <- function(data,
      for (nm in names(lst))
        lst[[nm]] <- as.integer(as.factor(lst[[nm]]))
 
-     dtlst <- split(data, lst, sep = "|", drop = TRUE)
+     # Paste codes into a single key. Splitting on the factor list
+     # directly overflows interaction() with many by variables.
+     grp <- do.call(paste, c(lst, sep = "|"))
+
+     dtlst <- split(data, grp)
 
    } else {
 
