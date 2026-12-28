@@ -5,6 +5,7 @@
 * Handle NA values properly on `proc_sort()` with 'dupkey' option.
 * Handle by variable types properly in `proc_transpose()`.
 * Fixed `proc_freq()` natural sort for numeric categories.
+* Apply freq variable to css, skew, and kurt in `proc_means()`.
 
 # procs 1.1.0
 
