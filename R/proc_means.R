@@ -423,6 +423,11 @@ proc_means <- function(data,
   }
 
   nms <- names(data)
+  by <- resolve_vars(by, nms)
+  class <- resolve_vars(class, nms)
+  var <- resolve_vars(var, nms)
+  weight <- resolve_vars(weight, nms)
+  freq <- resolve_vars(freq, nms)
 
   if (is.null(var)) {
     var <- c()
@@ -453,6 +458,9 @@ proc_means <- function(data,
     }
   }
   if (!is.null(weight)){
+    if (length(weight) > 1) {
+      stop("Only one variable allowed for the weight parameter.")
+    }
    if (!all(weight %in% nms)) {
 
       stop(paste("Invalid weight variable name: ", weight[!weight %in% nms], "\n"))
@@ -464,6 +472,9 @@ proc_means <- function(data,
   }
 
   if (!is.null(freq)){
+    if (length(freq) > 1) {
+      stop("Only one variable allowed for the freq parameter.")
+    }
    if (!all(freq %in% nms)) {
 
       stop(paste("Invalid freq variable name: ", freq[!freq %in% nms], "\n"))

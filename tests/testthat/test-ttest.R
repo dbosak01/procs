@@ -1628,3 +1628,40 @@ test_that("ttest35: one-sided paired test honors sides= (issue #209).", {
 # mean(auc$TestAUC)
 # mean(auc$RefAUC)
 
+test_that("ttest36: wildcards work in var, by, class, weight, and freq.", {
+
+  res_wc <- proc_ttest(iris[1:100, ],
+                       var = "Sepal*",
+                       class = "Spec*",
+                       options = "noprint")
+
+  res_exp <- proc_ttest(iris[1:100, ],
+                        var = c("Sepal.Length", "Sepal.Width"),
+                        class = "Species",
+                        options = "noprint")
+
+  expect_equal(res_wc, res_exp)
+
+  df <- data.frame(
+    grp1 = rep(c("A", "B"), each = 4),
+    val1 = c(1, 2, 3, 4, 5, 6, 7, 8),
+    val2 = c(2, 3, 4, 5, 6, 7, 8, 9),
+    wgt_col = rep(c(1, 2), 4),
+    frq_col = rep(c(1, 2), 4)
+  )
+
+  res_wf_wc <- proc_ttest(df, var = "val*", by = "grp*",
+                          weight = "wgt_*", freq = "frq_*",
+                          options = "noprint")
+  res_wf_exp <- proc_ttest(df, var = c("val1", "val2"), by = "grp1",
+                           weight = "wgt_col", freq = "frq_col",
+                           options = "noprint")
+  expect_equal(res_wf_wc, res_wf_exp)
+
+  expect_error(proc_ttest(df, var = "missing*", options = "noprint"))
+  expect_error(proc_ttest(df, var = "val1", by = "missing*", options = "noprint"))
+  expect_error(proc_ttest(df, var = "val1", weight = "*_col", options = "noprint"))
+  expect_error(proc_ttest(df, var = "val1", freq = "*_col", options = "noprint"))
+
+})
+

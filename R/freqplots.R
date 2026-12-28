@@ -206,6 +206,12 @@ render_freqplot <- function (dat, tbl1, tbl2 = NULL, plt) {
 
   ret <- NULL
 
+  # Plot functions need the categories as text
+  for (nm in intersect(names(dat), c("CAT", "CAT1", "CAT2"))) {
+    if (is.numeric(dat[[nm]]) || is.logical(dat[[nm]]))
+      dat[[nm]] <- as.character(dat[[nm]])
+  }
+
   if (is.character(plt)) {
     if (plt == "freqplot") {
       plt <- freqplot()

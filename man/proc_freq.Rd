@@ -323,7 +323,8 @@ several choices:
 \itemize{
 \item{\strong{internal}: The internal or "natural" order of the table variables.
 For character variables, "internal" means alphabetical order.  For factors,
-"internal" means by order of the levels.}
+"internal" means by order of the levels.  For numeric variables, "internal"
+means numeric order, and the "CAT" columns of the output dataset are numeric.}
 \item{\strong{data}: "data" order is different from "internal" order.  "data"
 order means the order that the data appears in the incoming data frame, which
 may or may not be the same as the "internal" order. This

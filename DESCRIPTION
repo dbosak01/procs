@@ -1,7 +1,7 @@
 Package: procs
 Type: Package
 Title: Recreates Some 'SAS®' Procedures in 'R'
-Version: 1.1.0
+Version: 1.1.1
 Authors@R: c(
     person(given = "David",
            family = "Bosak",
@@ -30,7 +30,11 @@ Authors@R: c(
     person(given = "Yifei",
            family = "Chen",
            role = c("ctb"),
-           email = "yifeichen@andrewsosborne.com")
+           email = "yifeichen@andrewsosborne.com"),
+    person(given = "Mark",
+           family = "Colley",
+           role = c("ctb"),
+           email = "m.colley@ucl.ac.uk")
            )
 Maintainer: David Bosak <dbosak01@gmail.com>
 Description: Contains functions to simulate the most commonly used 

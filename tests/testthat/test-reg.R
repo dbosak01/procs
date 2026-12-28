@@ -920,3 +920,21 @@ test_that("reg28: log_reg() works as expected.", {
   expect_equal(length(res), 11)
 
 })
+
+test_that("reg29: wildcards work in by and weight.", {
+
+  df <- cls
+  df$wgt_var <- rep(1, nrow(df))
+
+  res_wc <- proc_reg(df, model = Weight ~ Height,
+                     by = "Se*", weight = "wgt_*",
+                     options = "noprint")
+
+  res_exp <- proc_reg(df, model = Weight ~ Height,
+                      by = "Sex", weight = "wgt_var",
+                      options = "noprint")
+
+  expect_equal(res_wc, res_exp)
+  expect_error(proc_reg(df, model = Weight ~ Height, by = "missing*", options = "noprint"))
+
+})
