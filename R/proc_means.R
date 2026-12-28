@@ -930,7 +930,7 @@ get_summaries <- function(data, var, freq = NULL, weight=NULL, stats, missing = 
 
           if (all(is.na(var)))
             rw[["CSS"]] <- NA
-          else if (is.null(weight))
+          else if (is.null(w))
             rw[["CSS"]] <- sum((var - mean(var, na.rm = narm))^2, na.rm = narm)
           else
             rw[["CSS"]] <- sum(w*(var - sum(var*w, na.rm = narm)/sum(w))^2, na.rm = narm)
@@ -1277,8 +1277,8 @@ get_summaries <- function(data, var, freq = NULL, weight=NULL, stats, missing = 
 
         if (st %in% c("skew", "skewness")) {
 
-          if (is.null(w))
-            rw[["SKEW"]] <- get_skewness(var,denom)
+          if (is.null(weight_raw))
+            rw[["SKEW"]] <- get_skewness(var_all, denom)
           else
             rw[["SKEW"]] <- NA
 
@@ -1286,8 +1286,8 @@ get_summaries <- function(data, var, freq = NULL, weight=NULL, stats, missing = 
 
         if (st %in% c("kurt", "kurtosis")) {
 
-          if (is.null(w))
-            rw[["KURT"]] <- get_kurtosis(var,denom)
+          if (is.null(weight_raw))
+            rw[["KURT"]] <- get_kurtosis(var_all, denom)
           else
             rw[["KURT"]] <- NA
 
