@@ -6,6 +6,7 @@
 * Handle by variable types properly in `proc_transpose()`.
 * Fixed `proc_freq()` natural sort for numeric categories.
 * Apply freq variable to css, skew, and kurt in `proc_means()`.
+* Average weighted quantiles on ties in `proc_means()`.
 
 # procs 1.1.0
 
