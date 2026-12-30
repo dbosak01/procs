@@ -1244,6 +1244,45 @@ resolve_arg <- function(arg, type = c("character", "NULL")) {
   return(res)
 }
 
+# Convert a glob pattern (* and ?) to an anchored regex after escaping all
+# regex metacharacters.
+#' @noRd
+glob_to_regex <- function(pattern) {
+  esc <- gsub("([\\\\.^$|()\\[\\]{}+])", "\\\\\\1", pattern, perl = TRUE)
+  esc <- gsub("*", ".*", esc, fixed = TRUE)
+  esc <- gsub("?", ".", esc, fixed = TRUE)
+  return(paste0("^", esc, "$"))
+}
+
+# Expand wildcard patterns (* and ?) in variable vectors against column names.
+# Exact column names, unmatched patterns, and non-wildcard names are kept as-is
+# for downstream parameter checks to report.
+#' @noRd
+resolve_vars <- function(vars, nms) {
+
+  if (is.null(vars)) {
+    return(NULL)
+  }
+
+  ret <- character(0)
+  for (v in vars) {
+    if (!is.na(v) && !(v %in% nms) &&
+        (grepl("*", v, fixed = TRUE) || grepl("?", v, fixed = TRUE))) {
+      rx <- glob_to_regex(v)
+      matches <- nms[grepl(rx, nms, perl = TRUE, ignore.case = FALSE)]
+      if (length(matches) > 0) {
+        ret <- c(ret, matches)
+      } else {
+        ret <- c(ret, v)
+      }
+    } else {
+      ret <- c(ret, v)
+    }
+  }
+
+  return(unique(ret))
+}
+
 # Subset data
 #' @noRd
 subset_data <- function(data, where = NULL) {
@@ -1334,7 +1373,8 @@ keep_data <- function(data, keep = NULL) {
 
     if (datIsLst == FALSE & keepIsLst == FALSE) {
       nms <- names(data)
-      ret <- data[, keep[keep %in% nms], drop = FALSE]
+      kp <- resolve_vars(keep, nms)
+      ret <- data[, kp[kp %in% nms], drop = FALSE]
     } else if (datIsLst == FALSE & keepIsLst == TRUE) {
 
       stop("Keep vectors not aligned with table specifications.")
@@ -1344,8 +1384,9 @@ keep_data <- function(data, keep = NULL) {
       ret <- data
       for (idx in seq(1, length(data))) {
         nms <- names(ret[[idx]])
+        kp <- resolve_vars(keep, nms)
 
-        ret[[idx]] <- ret[[idx]][, keep[keep %in% nms], drop = FALSE]
+        ret[[idx]] <- ret[[idx]][, kp[kp %in% nms], drop = FALSE]
       }
 
     } else if (datIsLst == TRUE & keepIsLst == TRUE) {
@@ -1391,6 +1432,7 @@ keep_data <- function(data, keep = NULL) {
         kp <- keep[[nm]]
 
         dfnms <- names(ret[[nm]])
+        kp <- resolve_vars(kp, dfnms)
         ret[[nm]] <- ret[[nm]][, kp[kp %in% dfnms], drop = FALSE]
       }
 
@@ -1424,7 +1466,8 @@ drop_data <- function(data, drop = NULL) {
 
     if (datIsLst == FALSE & dropIsLst == FALSE) {
       nms <- names(data)
-      ret <- data[, !nms %in% drop, drop = FALSE]
+      dp <- resolve_vars(drop, nms)
+      ret <- data[, !nms %in% dp, drop = FALSE]
     } else if (datIsLst == FALSE & dropIsLst == TRUE) {
 
       stop("Drop vectors not aligned with table specifications.")
@@ -1434,8 +1477,9 @@ drop_data <- function(data, drop = NULL) {
       ret <- data
       for (idx in seq(1, length(data))) {
         nms <- names(ret[[idx]])
+        dp <- resolve_vars(drop, nms)
 
-        ret[[idx]] <- ret[[idx]][, !nms %in% drop, drop = FALSE]
+        ret[[idx]] <- ret[[idx]][, !nms %in% dp, drop = FALSE]
       }
 
     } else if (datIsLst == TRUE & dropIsLst == TRUE) {
@@ -1481,6 +1525,7 @@ drop_data <- function(data, drop = NULL) {
         dp <- drop[[nm]]
 
         dfnms <- names(ret[[nm]])
+        dp <- resolve_vars(dp, dfnms)
         ret[[nm]] <- ret[[nm]][, !dfnms %in% dp, drop = FALSE]
       }
 

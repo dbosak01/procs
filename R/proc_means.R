@@ -423,6 +423,11 @@ proc_means <- function(data,
   }
 
   nms <- names(data)
+  by <- resolve_vars(by, nms)
+  class <- resolve_vars(class, nms)
+  var <- resolve_vars(var, nms)
+  weight <- resolve_vars(weight, nms)
+  freq <- resolve_vars(freq, nms)
 
   if (is.null(var)) {
     var <- c()
@@ -453,6 +458,9 @@ proc_means <- function(data,
     }
   }
   if (!is.null(weight)){
+    if (length(weight) > 1) {
+      stop("Only one variable allowed for the weight parameter.")
+    }
    if (!all(weight %in% nms)) {
 
       stop(paste("Invalid weight variable name: ", weight[!weight %in% nms], "\n"))
@@ -464,6 +472,9 @@ proc_means <- function(data,
   }
 
   if (!is.null(freq)){
+    if (length(freq) > 1) {
+      stop("Only one variable allowed for the freq parameter.")
+    }
    if (!all(freq %in% nms)) {
 
       stop(paste("Invalid freq variable name: ", freq[!freq %in% nms], "\n"))
@@ -919,7 +930,7 @@ get_summaries <- function(data, var, freq = NULL, weight=NULL, stats, missing = 
 
           if (all(is.na(var)))
             rw[["CSS"]] <- NA
-          else if (is.null(weight))
+          else if (is.null(w))
             rw[["CSS"]] <- sum((var - mean(var, na.rm = narm))^2, na.rm = narm)
           else
             rw[["CSS"]] <- sum(w*(var - sum(var*w, na.rm = narm)/sum(w))^2, na.rm = narm)
@@ -1266,8 +1277,8 @@ get_summaries <- function(data, var, freq = NULL, weight=NULL, stats, missing = 
 
         if (st %in% c("skew", "skewness")) {
 
-          if (is.null(w))
-            rw[["SKEW"]] <- get_skewness(var,denom)
+          if (is.null(weight_raw))
+            rw[["SKEW"]] <- get_skewness(var_all, denom)
           else
             rw[["SKEW"]] <- NA
 
@@ -1275,8 +1286,8 @@ get_summaries <- function(data, var, freq = NULL, weight=NULL, stats, missing = 
 
         if (st %in% c("kurt", "kurtosis")) {
 
-          if (is.null(w))
-            rw[["KURT"]] <- get_kurtosis(var,denom)
+          if (is.null(weight_raw))
+            rw[["KURT"]] <- get_kurtosis(var_all, denom)
           else
             rw[["KURT"]] <- NA
 

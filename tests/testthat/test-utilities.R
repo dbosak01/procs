@@ -1551,4 +1551,63 @@ test_that("utils34: fmt_col works correctly", {
 
 })
 
+test_that("utils35: resolve_vars() expands wildcards and preserves unmatched names", {
+
+  nms <- c("ID", "Length1", "Weight1", "Length2", "Weight2", "Length10",
+           "a+b1", "a+b2", "aab", "a|b1", "apple", "a$b1", "a^b1",
+           "a\\b1", "b", "a((1)x", "a[[1]x", "a{{1}x", "Sepal.Length")
+
+  expect_null(resolve_vars(NULL, nms))
+  expect_equal(resolve_vars(c("ID", "a+b1"), nms), c("ID", "a+b1"))
+  expect_equal(resolve_vars("Length*", nms), c("Length1", "Length2", "Length10"))
+  expect_equal(resolve_vars("Length?", nms), c("Length1", "Length2"))
+  expect_equal(resolve_vars("*1", nms),
+               c("Length1", "Weight1", "a+b1", "a|b1", "a$b1", "a^b1", "a\\b1"))
+  expect_equal(resolve_vars(c("Length*", "*1"), nms),
+               c("Length1", "Length2", "Length10", "Weight1",
+                 "a+b1", "a|b1", "a$b1", "a^b1", "a\\b1"))
+  expect_equal(resolve_vars("length*", nms), "length*")
+  expect_equal(resolve_vars(c("ID", "Missing*"), nms), c("ID", "Missing*"))
+  expect_equal(resolve_vars(c("ID", NA_character_), nms), c("ID", NA_character_))
+
+  # Regex metacharacters in glob patterns must be matched literally
+  expect_equal(resolve_vars("a+b*", nms), c("a+b1", "a+b2"))
+  expect_equal(resolve_vars("a|b*", nms), "a|b1")
+  expect_equal(resolve_vars("a$b*", nms), "a$b1")
+  expect_equal(resolve_vars("a^b*", nms), "a^b1")
+  expect_equal(resolve_vars("a\\b*", nms), "a\\b1")
+  expect_equal(resolve_vars("a((1)*", nms), "a((1)x")
+  expect_equal(resolve_vars("a[[1]*", nms), "a[[1]x")
+  expect_equal(resolve_vars("a{{1}*", nms), "a{{1}x")
+  expect_equal(resolve_vars("Sepal.*", nms), "Sepal.Length")
+
+  # Exact literal column name takes precedence over glob expansion
+  lit_nms <- c("a*b", "axb", "a*b1")
+  expect_equal(resolve_vars("a*b", lit_nms), "a*b")
+
+})
+
+test_that("utils36: keep_data() and drop_data() support wildcards", {
+
+  res_k <- keep_data(mtcars, c("m*", "c?"))
+  expect_equal(names(res_k), c("mpg"))
+
+  res_k2 <- keep_data(mtcars, "c*")
+  expect_equal(names(res_k2), c("cyl", "carb"))
+
+  res_d <- drop_data(mtcars, "d*")
+  expect_equal(names(res_d), setdiff(names(mtcars), c("disp", "drat")))
+
+  lst <- list(A = mtcars, B = mtcars)
+  res_lk <- keep_data(lst, list(A = "c*", B = "d*"))
+  expect_equal(names(res_lk$A), c("cyl", "carb"))
+  expect_equal(names(res_lk$B), c("disp", "drat"))
+
+  res_ld <- drop_data(lst, list(A = "c*", B = "d*"))
+  expect_equal(names(res_ld$A), setdiff(names(mtcars), c("cyl", "carb")))
+  expect_equal(names(res_ld$B), setdiff(names(mtcars), c("disp", "drat")))
+
+})
+
+
 

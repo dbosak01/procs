@@ -64,6 +64,7 @@ Other contributors:
   \item Brian Varney \email{brian.varney@experis.com} [contributor]
   \item Duong Tran \email{trand000@aol.com} [contributor]
   \item Yifei Chen \email{yifeichen@andrewsosborne.com} [contributor]
+  \item Mark Colley \email{m.colley@ucl.ac.uk} [contributor]
 }
 
 }
