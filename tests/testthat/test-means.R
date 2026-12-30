@@ -2562,7 +2562,37 @@ test_that("means81: by variable preserves input data type.", {
   expect_equal(levels(res_multi$CLASS), c("high", "low"))
 })
 
-test_that("means82: css, skew, and kurt with freq match repeated rows.", {
+test_that("means82: quantiles with freq or equal weights match repeated rows.", {
+
+  dat <- data.frame(x = c(1, 2, 4, 8, 16), f = c(1, 2, 1, 3, 1))
+  sts <- v(median, p25, p75)
+
+  exp <- proc_means(data.frame(x = rep(dat$x, dat$f)), var = "x",
+                    stats = sts, options = v(noprint, notype, nofreq),
+                    output = out)
+  res <- proc_means(dat, var = "x", stats = sts, freq = "f",
+                    options = v(noprint, notype, nofreq), output = out)
+
+  expect_equal(as.vector(res$MEDIAN), 6)
+  expect_equal(res, exp)
+
+  res2 <- proc_means(data.frame(x = c(1, 2, 3, 4), w = 1), var = "x",
+                     stats = sts, weight = "w",
+                     options = v(noprint, notype, nofreq), output = out)
+
+  expect_equal(as.vector(res2$MEDIAN), 2.5)
+  expect_equal(as.vector(res2$P25), 1.5)
+  expect_equal(as.vector(res2$P75), 3.5)
+
+  # Target close to a boundary
+  res3 <- proc_means(data.frame(x = 1:3, w = c(499999998, 4, 499999998)),
+                     var = "x", stats = sts, weight = "w",
+                     options = v(noprint, notype, nofreq), output = out)
+
+  expect_equal(as.vector(res3$MEDIAN), 2)
+})
+
+test_that("means83: css, skew, and kurt with freq match repeated rows.", {
 
   dat <- data.frame(x = c(1, 2, 4, 8, 16), f = c(1, 2, 1, 3, 1))
   sts <- v(css, skew, kurt)
@@ -2584,7 +2614,7 @@ test_that("means82: css, skew, and kurt with freq match repeated rows.", {
   }
 })
 
-test_that("means83: wildcards work in var, by, class, weight, freq, keep, and drop.", {
+test_that("means84: wildcards work in var, by, class, weight, freq, keep, and drop.", {
 
   res_exp <- proc_means(iris,
                         var = c("Petal.Length", "Petal.Width"),
